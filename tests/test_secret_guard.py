@@ -40,6 +40,9 @@ def synthetic():
 
 def test_hook_checks_index_and_private_filenames(repo):
     work, git = repo
+    (work / ".env.example").write_text("GEMINI_API_KEY=\nGOOGLE_APPLICATION_CREDENTIALS=\n")
+    git("add", ".env.example")
+    git("commit", "-m", "blank example")
     key = synthetic()
     f = work / "notes.txt"
     f.write_text(key + "\n")
