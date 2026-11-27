@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -11,6 +12,9 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).parent
 SCHEMA = json.loads((ROOT / "schemas/production-0.1.schema.json").read_text())
 VALIDATORS = {
+    "0.3": Draft202012Validator(
+        json.loads((ROOT / "schemas/production-0.3.schema.json").read_text())
+    ),
     "0.1": Draft202012Validator(SCHEMA),
     "0.2": Draft202012Validator(
         json.loads((ROOT / "schemas/production-0.2.schema.json").read_text())
@@ -62,8 +66,19 @@ def artifact(kind, game_id, **data):
 
 
 @contextmanager
-def lock(path):
+def lock(path, deadline=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a+") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
+        if deadline is None:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        else:
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("Cache lock deadline exceeded")
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    time.sleep(min(0.02, remaining))
         yield

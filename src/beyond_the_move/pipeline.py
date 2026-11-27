@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import audio, chesswork, positions as position_features
 from .audit import media_checks
-from . import educational
+from . import educational, signature, signature_scenes, signature_review
 from jsonschema.exceptions import ValidationError
 from .agents.education import coaching_plan
 from .agents import coach, commentary, director, prompt, review, story
@@ -28,6 +28,7 @@ STAGES = [
     "game",
     "analysis",
     "coach",
+    "signature",
     "narrative",
     "commentary",
     "storyboard",
@@ -95,12 +96,25 @@ class ProductionOrchestrator:
         gid = g["game_id"]
         opts = (
             educational.settings(cfg.get("education", {}))
-            if cfg.get("edition") == 2
+            if cfg.get("edition") in (2, 3)
             else None
         )
+        sigcfg = (
+            signature.settings(cfg.get("signature", {}))
+            if cfg.get("edition") == 3
+            else None
+        )
+        if self.through == "signature" and not sigcfg:
+            raise ValueError("The signature stage requires edition 3")
+        sig = None
+        categories = sigcfg["categories"] if sigcfg else None
         plan = None
         executable = cfg["stockfish"]
-        ledger = Budget(self.cache / "pilot-ledger.json", cfg["max_usd"])
+        ledger = Budget(
+            self.cache / ("phase3-ledger.json" if sigcfg else "pilot-ledger.json"),
+            cfg["max_usd"],
+            game_id=gid if sigcfg else None,
+        )
         llm = Gemini(ledger) if cfg["llm"] == "gemini" else ReferenceText()
         if cfg["llm"] == "replay":
             llm = ArchivedText(cfg["draft"])
@@ -158,6 +172,9 @@ class ProductionOrchestrator:
                 schema_version="0.2", evaluation=opts["evaluation_mode"], education=opts
             )
             VALIDATE(profile)
+        if sigcfg:
+            profile.update(schema_version="0.3", signature=sigcfg)
+            VALIDATE(profile)
         write(run / "input/game.pgn", text)
         save(run / "input/configuration.json", profile)
         manifest_path = run / "manifest.json"
@@ -187,6 +204,8 @@ class ProductionOrchestrator:
                 save(manifest_path, manifest)
                 try:
                     value = make()
+                    if "schema_version" in value:
+                        VALIDATE(value)
                     save(path, value)
                     deps = (
                         dependencies(value) if callable(dependencies) else dependencies
@@ -208,7 +227,7 @@ class ProductionOrchestrator:
                         dict(stage=name, error=str(error), status="incomplete"),
                     )
                     raise
-            if "schema_version" in value:
+            if cached and "schema_version" in value:
                 VALIDATE(value)
             with (run / "progress.jsonl").open("a") as stream:
                 stream.write(
@@ -263,6 +282,7 @@ class ProductionOrchestrator:
                     "director",
                     "review",
                     "orchestrator",
+                    *(("alex", "sam", "detective", "explorer") if sigcfg else ()),
                 )
             },
         )
@@ -271,33 +291,135 @@ class ProductionOrchestrator:
         c = stage(
             "coach",
             "content/coach.json",
-            [g, a, prompt("coach"), source("agents/coach.py", "assets/opera.json")],
-            lambda: coach.prepare(g, a),
+            [
+                g,
+                a,
+                bool(sigcfg),
+                prompt("coach"),
+                source("agents/coach.py", "assets/opera.json"),
+            ],
+            lambda: coach.prepare(g, a, use_archive=not sigcfg),
         )
         if opts:
             plan = coaching_plan(
-                g, a, c["notes"], opts, cfg["challenge_count"], cfg["audience"]
+                g,
+                a,
+                c["notes"],
+                opts,
+                cfg["challenge_count"],
+                cfg["audience"],
+                categories,
             )
             VALIDATE(plan)
             save(run / "content/education.json", plan)
         if self.through == "coach":
             return
+        if sigcfg:
+            payload = json.dumps(
+                {k: v["explanation"] for k, v in c["notes"].items()}, ensure_ascii=False
+            )
+            forecast = {
+                "currency": "USD",
+                "incremental_requests_authorized_by_this_run": cfg["max_usd"] > 0,
+                "max_usd": cfg["max_usd"],
+                "text_input_utf8_bytes": len(payload.encode()),
+                "illustrative_flash_lite_draft_usd": round(
+                    (len(payload.encode()) + 1400) * 0.00000025 + 4096 * 0.0000015, 6
+                ),
+                "collaboration_token_ceiling": sigcfg["tokens"],
+                "illustrative_collaboration_upper_usd": round(
+                    sigcfg["tokens"] * 0.0000025, 6
+                ),
+                "configured_llm": cfg["llm"],
+                "configured_tts": cfg["tts"],
+            }
+            save(run / "traces/cost_forecast.json", forecast)
+
+        if sigcfg:
+            agent_sources = source(
+                "agent_tools.py",
+                "signature.py",
+                "strategy.py",
+                "agents/investigators.py",
+                "agents/evidence_language.py",
+                "agents/commentary.py",
+                "signature_review.py",
+                "providers/cloud.py",
+            )
+
+            def investigate():
+                result = signature.build(
+                    g,
+                    a,
+                    plan,
+                    sigcfg,
+                    text,
+                    self.cache / "investigator",
+                    executable,
+                    llm if sigcfg["agent_backend"] == "provider" else None,
+                    cfg["target_seconds"],
+                )
+                signature_review.validate(g, a, result)
+                return result
+
+            sig = stage(
+                "signature",
+                "analysis/signature.json",
+                [
+                    g,
+                    a,
+                    plan,
+                    sigcfg,
+                    agent_sources,
+                    cfg["target_seconds"],
+                    profile["llm"],
+                    [prompt(r) for r in ("alex", "sam", "detective", "explorer")],
+                ],
+                investigate,
+            )
+            signature_review.validate(g, a, sig)
+            save(run / "traces/tool_execution.json", sig["tools"])
+            save(run / "traces/agent_execution.json", sig["runs"])
+            save(run / "traces/production_costs.json", sig["usage"])
+            save(run / "content/narrative_plan.json", sig["narrative"])
+            if self.through == "signature":
+                return
+
+        def outline():
+            result = story.outline(g, c, plan)
+            if sig:
+                result["theme"] = sig["narrative"]["theme"]
+                result["turning_points"] = [
+                    g["mainline"][int(ref[1:])]["id"]
+                    for ref in sig["narrative"]["turning_points"]
+                ]
+            return result
+
         n = stage(
             "narrative",
             "content/narrative.json",
             [
                 c,
                 plan,
+                sig["narrative"] if sig else None,
                 prompt("story"),
                 source("agents/story.py", "agents/education.py"),
             ],
-            lambda: story.outline(g, c, plan),
+            outline,
         )
         if self.through == "narrative":
             return
 
+        def compose(writer):
+            result = commentary.script(
+                g, c, n, writer, plan, signature_edition=bool(sig)
+            )
+            return (
+                signature_scenes.enrich_script(result, g, sig, plan) if sig else result
+            )
+
         def make_script():
-            draft = lambda: commentary.script(g, c, n, llm, plan)
+            draft = lambda: compose(llm)
             if not plan:
                 return draft()
             refs = (
@@ -310,7 +432,7 @@ class ProductionOrchestrator:
                 lambda script: review.verify_beats(g, script, refs),
                 run / "content/corrections.json",
                 "commentary",
-                repair=lambda _: commentary.script(g, c, n, ReferenceText(), plan),
+                repair=lambda _: compose(ReferenceText()),
                 errors=(review.ScriptError,),
             )
 
@@ -324,7 +446,8 @@ class ProductionOrchestrator:
                 profile["llm"],
                 file_hash(cfg["draft"]) if cfg["llm"] == "replay" else None,
                 prompt("commentary"),
-                source("agents/commentary.py"),
+                sig,
+                source("agents/commentary.py", "signature_scenes.py"),
             ],
             make_script,
         )
@@ -352,14 +475,20 @@ class ProductionOrchestrator:
             return
 
         def make_board():
-            return director.storyboard(g, a, t, cfg["challenge_count"], plan)
+            board = director.storyboard(g, a, t, cfg["challenge_count"], plan)
+            return signature_scenes.direct(board, g, sig, plan) if sig else board
+
+        def verify_board(board):
+            if sig:
+                signature_review.validate_cut(g, sig, t, board)
+            return review.verify(g, a, t, board, plan, categories)
 
         def verified_board():
             # Only deterministic editorial reconstruction is retried; inference and billing are outside this loop.
             return (
                 correct_once(
                     make_board,
-                    lambda board: review.verify(g, a, t, board, plan),
+                    verify_board,
                     run / "content/corrections.json",
                     "director",
                 )
@@ -376,7 +505,13 @@ class ProductionOrchestrator:
                 cfg["challenge_count"],
                 prompt("director"),
                 plan,
-                source("agents/director.py", "agents/review.py"),
+                sig,
+                source(
+                    "agents/director.py",
+                    "agents/review.py",
+                    "signature_scenes.py",
+                    "signature_review.py",
+                ),
             ],
             verified_board,
         )
@@ -386,7 +521,7 @@ class ProductionOrchestrator:
             "review",
             "content/verified_positions.json",
             [b, g, a, t, prompt("review"), source("agents/review.py")],
-            lambda: review.verify(g, a, t, b, plan),
+            lambda: verify_board(b),
         )
         if self.through == "review":
             return
@@ -395,10 +530,39 @@ class ProductionOrchestrator:
             "sentence-pcm48-v1",
             "149wpm" if cfg["tts"] == "local" else "rate-0.96",
         ]
+        if sig:
+            phrases = {
+                (beat["speaker"], audio.pronounce(phrase, cfg["pronunciations"]))
+                for beat in t["beats"]
+                for phrase in audio.sentences(beat["spoken"])
+            }
+            forecast["illustrative_neural2_usd"] = round(
+                sum(len(v.encode()) for _, v in phrases) * 0.000016, 6
+            )
+            save(run / "traces/cost_forecast.json", forecast)
+        speakers = {}
+        if sigcfg and sigcfg["dual"]:
+            for name, voice in sigcfg["voices"].items():
+                adapter = (
+                    Neural2(ledger, voice)
+                    if cfg["tts"] == "neural2"
+                    else SystemSpeech(voice, ffmpeg_path())
+                )
+                speakers[name] = (
+                    adapter,
+                    [dict(profile["tts"], model=voice), *identity[1:]],
+                )
         aud = stage(
             "audio",
             "audio/narration.json",
-            [b, t, identity, profile["pronunciations"], source("audio.py")],
+            [
+                b,
+                t,
+                identity,
+                {k: v[1] for k, v in speakers.items()},
+                profile["pronunciations"],
+                source("audio.py"),
+            ],
             lambda: audio.synthesize(
                 run,
                 self.cache / "speech",
@@ -407,6 +571,7 @@ class ProductionOrchestrator:
                 tts,
                 identity,
                 profile["pronunciations"],
+                speakers,
             ),
             lambda v: [
                 "audio/phrase_cues.json",
@@ -435,7 +600,13 @@ class ProductionOrchestrator:
                 positions,
                 g,
                 manifest["timeline"]["files"],
-                source("media.py", "broadcast.py", "assets/DejaVuSans.ttf"),
+                source(
+                    "media.py",
+                    "broadcast.py",
+                    "signature_media.py",
+                    "strategy.py",
+                    "assets/DejaVuSans.ttf",
+                ),
             ],
             lambda: media.render(run, g, b, tl, positions, ffmpeg_path()),
             ["output/final_video.mp4", "output/transcript.txt"],
@@ -450,12 +621,14 @@ class ProductionOrchestrator:
                 and (cfg["llm"] == "gemini" or cfg["tts"] == "neural2")
                 else []
             )
+            if sig:
+                paid = [r for r in paid if r.get("game_id") == gid]
             checks = [
                 dict(id=k, status="pass", detail=v, references=[])
                 for k, v in video["checks"].items()
             ]
             checks.extend(media_checks(run, tl, video))
-            if chesswork.opera(g):
+            if not sig and chesswork.opera(g):
                 checks.append(
                     dict(
                         id="pilot_duration",

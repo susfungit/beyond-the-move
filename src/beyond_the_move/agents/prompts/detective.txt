@@ -1,0 +1,1 @@
+Investigate the supplied objective. Work back from a score change to earlier decisions affecting the same pieces or squares. Test a different move at the decision. Report observations separately from inferred causation and name unresolved limitations. Stop when the evidence is sufficient or the configured history, search or time budget is reached.

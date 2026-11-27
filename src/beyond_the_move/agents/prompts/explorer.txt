@@ -1,0 +1,1 @@
+Compare the played choice with searched alternatives or a legal supplied PGN branch. Trace a short route to a tangible difference that can be shown on two boards. Keep the actual preview short and credit the source of each alternative. Request a restricted root search when an annotated choice lacks an evaluation.

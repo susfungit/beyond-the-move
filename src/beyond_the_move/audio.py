@@ -6,7 +6,7 @@ import textwrap
 import wave
 from pathlib import Path
 
-from .storage import artifact, digest, lock, read, save, write
+from .storage import VALIDATE, artifact, digest, lock, read, save, write
 
 RATE = 48000
 
@@ -25,7 +25,17 @@ def sentences(text):
     return [p.strip() for p in re.split(r"(?<=[.!?])\s+", text) if p.strip()]
 
 
-def synthesize(run, cache, script, scenes, provider, identity, pronunciations):
+def pronounce(sentence, pronunciations):
+    for name, replacement in pronunciations.items():
+        sentence = re.sub(
+            r"\b" + re.escape(name) + r"\b", lambda _: replacement, sentence
+        )
+    return sentence
+
+
+def synthesize(
+    run, cache, script, scenes, provider, identity, pronunciations, speakers=None
+):
     clips = []
     captions = {}
     used = {key for scene in scenes["scenes"] for key in scene["beats"]}
@@ -33,22 +43,25 @@ def synthesize(run, cache, script, scenes, provider, identity, pronunciations):
         key = beat["id"]
         if key not in used:
             continue
+        if (
+            scenes.get("schema_version") == "0.3"
+            and beat["speaker"] != "narrator"
+            and beat["speaker"] not in (speakers or {})
+        ):
+            raise ValueError("Missing voice assignment for " + beat["speaker"])
+        voice, voice_id = (speakers or {}).get(beat["speaker"], (provider, identity))
         content = bytearray()
         cues = []
         marks = {"start": 0}
         for i, sentence in enumerate(sentences(beat["spoken"])):
-            speech = sentence
-            for name, replacement in pronunciations.items():
-                speech = re.sub(
-                    r"\b" + re.escape(name) + r"\b", lambda _: replacement, speech
-                )
-            token = digest([identity, speech])
+            speech = pronounce(sentence, pronunciations)
+            token = digest([voice_id, speech])
             path = cache / (token + ".wav")
             with lock(cache / (token + ".lock")):
                 if not path.exists():
                     with tempfile.TemporaryDirectory(dir=cache) as tmp:
                         tmpwav = Path(tmp) / "audio.wav"
-                        provider.speak(speech, tmpwav)
+                        voice.speak(speech, tmpwav)
                         pcm(tmpwav)
                         os.replace(tmpwav, path)
                 samples = pcm(path)
@@ -59,7 +72,12 @@ def synthesize(run, cache, script, scenes, provider, identity, pronunciations):
             content.extend(samples)
             end = len(content) // 2
             # Long sentences have proportional caption subdivisions within measured sentence boundaries.
-            lines = textwrap.wrap(sentence, width=43, break_long_words=False)
+            caption = (
+                beat["speaker"].title() + " · " + sentence
+                if beat["speaker"] in ("alex", "sam")
+                else sentence
+            )
+            lines = textwrap.wrap(caption, width=43, break_long_words=False)
             chunks = ["\n".join(lines[j : j + 2]) for j in range(0, len(lines), 2)]
             total = sum(len(c) for c in chunks)
             count = 0
@@ -78,8 +96,20 @@ def synthesize(run, cache, script, scenes, provider, identity, pronunciations):
         clips.append(
             dict(beat=key, path=str(dest), sample_count=len(content) // 2, marks=marks)
         )
+        if scenes.get("schema_version") == "0.3":
+            clips[-1].update(speaker=beat["speaker"], voice=voice_id[0]["model"])
         captions[key] = cues
     save(run / "audio/phrase_cues.json", captions)
+    if scenes.get("schema_version") == "0.3":
+        result = dict(
+            kind="audio",
+            schema_version="0.3",
+            game_id=script["game_id"],
+            sample_rate=RATE,
+            clips=clips,
+        )
+        VALIDATE(result)
+        return result
     return artifact("audio", script["game_id"], sample_rate=RATE, clips=clips)
 
 
@@ -104,7 +134,7 @@ def timeline(run, board, audio, fps):
         master.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         for scene in board["scenes"]:
             startframe = frame
-            for key in scene["beats"]:
+            for turn_index, key in enumerate(scene["beats"]):
                 start = round(frame * RATE / fps)
                 clip = clips[key]
                 data = pcm(run / clip["path"])
@@ -134,7 +164,30 @@ def timeline(run, board, audio, fps):
                 end = start + len(data) // 2 + round(scene["pause_ms"] * RATE / 1000)
                 frame = math.ceil(end * fps / RATE)
                 pad = round(frame * RATE / fps) - start - len(data) // 2
-                master.writeframesraw(bytes(2 * pad))
+                if (
+                    scene.get("signature", {}).get("sound")
+                    and turn_index == 0
+                    and pad
+                    and scene["kind"] in ("parallel", "detective")
+                ):
+                    import struct
+
+                    count = min(pad, round(0.09 * RATE))
+                    pitch = 360 if scene["kind"] == "parallel" else 220
+                    tick = b"".join(
+                        struct.pack(
+                            "<h",
+                            round(
+                                510
+                                * math.sin(2 * math.pi * pitch * j / RATE)
+                                * math.sin(math.pi * j / count) ** 2
+                            ),
+                        )
+                        for j in range(count)
+                    )
+                    master.writeframesraw(tick + bytes(2 * (pad - count)))
+                else:
+                    master.writeframesraw(bytes(2 * pad))
             slots.append(dict(id=scene["id"], start_frame=startframe, end_frame=frame))
     out = run / "output"
     out.mkdir(exist_ok=True)

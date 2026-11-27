@@ -5,9 +5,11 @@ import chess
 from ..chesswork import opera, spoken_move
 from ..storage import artifact
 from . import prompt
+from .evidence_language import move_words, consequence
+from ..strategy import replay
 
 
-def script(game, coach, story, provider, education=None):
+def script(game, coach, story, provider, education=None, *, signature_edition=False):
     notes = {m: v["explanation"] for m, v in coach["notes"].items()}
     revised = provider.generate(prompt("commentary"), notes)
     if (
@@ -96,10 +98,17 @@ def script(game, coach, story, provider, education=None):
             moment = education["moments"][i]
             critical = moment["importance"] >= education["settings"]["critical"]
             if not critical:
-                explanation = sentences(explanation)[0]
+                phrases = sentences(explanation)
+                count = 2 if signature_edition and phrases[0].endswith("?") else 1
+                explanation = " ".join(phrases[:count])
             if critical or i % 3 == 0 or moment["visual"]["kind"] == "comparison":
                 witness = moment["visual"]["label"]
-                if witness.lower() not in explanation.lower():
+                if signature_edition and (
+                    moment["visual"]["kind"] == "comparison"
+                    or ("check" in witness.lower() and "check" in explanation.lower())
+                ):
+                    witness = ""
+                if witness and witness.lower() not in explanation.lower():
                     explanation += " " + witness
         add(
             p["id"],
@@ -232,3 +241,39 @@ def script(game, coach, story, provider, education=None):
         evidence=[e for l in story["lessons"] for e in l["evidence"]],
     )
     return artifact("commentary", game["game_id"], locale="en", beats=beats)
+
+
+def discussion_turns(board, findings, best, verdict, unresolved):
+    a, s = findings
+    different = a["candidate"] != s["candidate"]
+    first = f"What about {move_words(board,a['candidate'])}? " + a["observation"]
+    if different:
+        second = (
+            f"I’d compare that with {move_words(board,s['candidate'])}. "
+            + s["observation"]
+        )
+    elif len(s["line"]) >= 3:
+        after = replay(board, s["line"][:2])
+        second = (
+            f"Follow it one move further. After the reply, {move_words(after,s['line'][2])}. "
+            + consequence(after, s["line"][2:])
+        )
+    else:
+        second = (
+            f"I reach the same choice. From this position the search prefers {move_words(board,s['candidate'])}."
+            if best == s["candidate"]
+            else "I reach the same candidate. The position after the reply is the one to assess."
+        )
+    if different and verdict.startswith("Peer search prefers"):
+        chosen = verdict.split()[3]
+        second += (
+            " Of the two, the deeper comparison favors "
+            + move_words(board, chosen)
+            + "."
+        )
+    elif different and unresolved:
+        second += " The search leaves the ranking open."
+    return [
+        dict(speaker="alex", text=first, evidence=a["evidence"]),
+        dict(speaker="sam", text=second, evidence=s["evidence"]),
+    ]

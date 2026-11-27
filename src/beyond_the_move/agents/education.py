@@ -24,7 +24,7 @@ GUIDES = {
 }
 
 
-def coaching_plan(game, analysis, notes, cfg, count, audience):
+def coaching_plan(game, analysis, notes, cfg, count, audience, categories=None):
     moments = []
     used = {}
     for i, (p, r) in enumerate(zip(game["mainline"], analysis["rows"])):
@@ -56,7 +56,7 @@ def coaching_plan(game, analysis, notes, cfg, count, audience):
                 visual=visual,
             )
         )
-    challenges = challenge_options(game, analysis, cfg, count)
+    challenges = challenge_options(game, analysis, cfg, count, categories)
     for q in challenges:
         p = game["mainline"][q["index"]]
         board = chess.Board(game["positions"][q["index"]]["fen"])

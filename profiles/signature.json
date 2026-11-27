@@ -1,0 +1,18 @@
+{
+  "edition": 3,
+  "llm": "reference",
+  "tts": "local",
+  "variation_count": 3,
+  "challenge_count": 3,
+  "fps": 24,
+  "target_seconds": 540,
+  "signature": {
+    "parallel": true, "max_splits": 2, "mode": "synchronized", "focus": "alternative",
+    "dual": true, "voices": {"alex": "Daniel", "sam": "Karen"}, "max_discussions": 2,
+    "detective": true, "max_cases": 1, "lookback": 8,
+    "explorer": true, "strategic": true, "max_maps": 3, "cinematic": true, "sound": true,
+    "tool_calls": 64, "engine_calls": 6, "depth": 20, "search_seconds": 2, "seconds": 45,
+    "rounds": 2, "tokens": 0, "agent_backend": "local"
+  },
+  "education": {"evaluation_mode":"after_variation","countdown":5}
+}

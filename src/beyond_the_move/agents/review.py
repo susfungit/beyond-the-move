@@ -4,7 +4,7 @@ from ..chesswork import spoken_move
 from . import prompt
 
 
-def verify(game, analysis, script, storyboard, education=None):
+def verify(game, analysis, script, storyboard, education=None, categories=None):
     prompt("review")
     positions = {p["id"]: p["fen"] for p in game["positions"]}
     evidence = {f["id"] for f in analysis["facts"]} | set(game["sources"])
@@ -30,7 +30,11 @@ def verify(game, analysis, script, storyboard, education=None):
 
         rows = analysis["rows"]
         expected = challenge_options(
-            game, analysis, education["settings"], len(education["challenges"])
+            game,
+            analysis,
+            education["settings"],
+            len(education["challenges"]),
+            categories,
         )
         for q, answer in zip(education["challenges"], expected, strict=True):
             if any(

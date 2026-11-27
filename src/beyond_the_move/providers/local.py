@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import tempfile
@@ -18,10 +19,33 @@ class SystemSpeech:
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "speech.aiff"
             if shutil.which("say"):
-                subprocess.run(
-                    ["say", "-v", self.voice, "-r", "149", "-o", str(src), text],
-                    check=True,
-                )
+                # macOS voices share a speech service across processes.
+                from ..storage import lock
+
+                guard = Path(tempfile.gettempdir()) / f"btm-speech-{os.getuid()}.lock"
+                with lock(guard):
+                    for attempt in range(2):
+                        try:
+                            subprocess.run(
+                                [
+                                    "say",
+                                    "-v",
+                                    self.voice,
+                                    "-r",
+                                    "149",
+                                    "-o",
+                                    str(src),
+                                    text,
+                                ],
+                                check=True,
+                                stdin=subprocess.DEVNULL,
+                                timeout=max(15, len(text) / 3),
+                            )
+                            break
+                        except subprocess.TimeoutExpired:
+                            src.unlink(missing_ok=True)
+                            if attempt:
+                                raise
             else:
                 src = src.with_suffix(".wav")
                 subprocess.run(
@@ -31,6 +55,7 @@ class SystemSpeech:
             subprocess.run(
                 [
                     self.ffmpeg,
+                    "-nostdin",
                     "-loglevel",
                     "error",
                     "-y",

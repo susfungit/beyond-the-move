@@ -224,7 +224,7 @@ def choose_branches(game, rows, cfg, limit):
     return picked
 
 
-def challenge_options(game, analysis, cfg, count):
+def challenge_options(game, analysis, cfg, count, categories=None):
     pool = []
     for i, (ply, row) in enumerate(zip(game["mainline"], analysis["rows"])):
         board = chess.Board(game["positions"][i]["fen"])
@@ -323,6 +323,10 @@ def challenge_options(game, analysis, cfg, count):
                 ),
             )
         )
+    if categories is not None:
+        from .signature import category
+
+        pool = [q for q in pool if category(q, analysis["rows"]) in categories]
     chosen = []
     while pool and len(chosen) < count:
 

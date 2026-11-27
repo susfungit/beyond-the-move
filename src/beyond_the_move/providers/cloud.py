@@ -14,8 +14,9 @@ from ..storage import lock, read, save, write
 
 
 class Budget:
-    def __init__(self, path, cap):
+    def __init__(self, path, cap, game_id=None):
         self.path = Path(path)
+        self.game_id = game_id
         self.cap = min(Decimal(str(cap)), Decimal("1.00"))
 
     def reserve(self, service, amount):
@@ -25,7 +26,13 @@ class Budget:
                 raise ValueError("Paid request exceeds the cumulative pilot budget")
             key = uuid.uuid4().hex
             rows.append(
-                dict(id=key, service=service, status="reserved", usd=str(amount))
+                dict(
+                    id=key,
+                    service=service,
+                    status="reserved",
+                    usd=str(amount),
+                    **({"game_id": self.game_id} if self.game_id else {}),
+                )
             )
             save(self.path, rows)
             print(f"Reserved up to USD {amount:.5f} for {service}.", flush=True)
@@ -43,7 +50,7 @@ class Budget:
             save(self.path, rows)
 
 
-def post(url, payload, headers):
+def post(url, payload, headers, timeout=90):
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode(),
@@ -53,7 +60,7 @@ def post(url, payload, headers):
     if Path("/etc/ssl/cert.pem").is_file():
         context.load_verify_locations("/etc/ssl/cert.pem")
     try:
-        with urllib.request.urlopen(req, timeout=90, context=context) as response:
+        with urllib.request.urlopen(req, timeout=timeout, context=context) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
         try:
@@ -73,6 +80,63 @@ class Gemini:
         self.model = os.getenv("BTM_GEMINI_MODEL", self.model)
         if self.model not in ("gemini-2.5-flash", "gemini-3.1-flash-lite"):
             raise ValueError("Select a Gemini model with a configured rate card")
+
+    def choice_bound(self, instructions, context):
+        return (
+            len((instructions + json.dumps(context, ensure_ascii=False)).encode())
+            + 512
+            + 128
+        )
+
+    def choose(self, instructions, context, timeout):
+        # The provider may select only an existing legal candidate identifier.
+        cap = self.choice_bound(instructions, context)
+        input_rate, output_rate = (
+            (Decimal("0.00000025"), Decimal("0.00000150"))
+            if self.model == "gemini-3.1-flash-lite"
+            else (Decimal("0.00000030"), Decimal("0.00000250"))
+        )
+        reservation = self.budget.reserve(
+            "gemini-investigator", cap * input_rate + 128 * output_rate
+        )
+        response = post(
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            + self.model
+            + ":generateContent",
+            {
+                "systemInstruction": {"parts": [{"text": instructions}]},
+                "contents": [
+                    {"parts": [{"text": json.dumps(context, ensure_ascii=False)}]}
+                ],
+                "generationConfig": {
+                    "responseMimeType": "application/json",
+                    "responseSchema": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "uci": {
+                                "type": "STRING",
+                                "enum": [c["uci"] for c in context["choices"]],
+                            }
+                        },
+                        "required": ["uci"],
+                    },
+                    "maxOutputTokens": 128,
+                },
+            },
+            {"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+            timeout=timeout,
+        )
+        usage = response["usageMetadata"]
+        inp = usage["promptTokenCount"]
+        out = usage["totalTokenCount"] - inp
+        amount = inp * input_rate + out * output_rate
+        self.budget.settle(reservation, amount, input_tokens=inp, output_tokens=out)
+        self.choice_input_tokens = getattr(self, "choice_input_tokens", 0) + inp
+        self.choice_output_tokens = getattr(self, "choice_output_tokens", 0) + out
+        self.choice_usd = getattr(self, "choice_usd", 0) + float(amount)
+        return json.loads(response["candidates"][0]["content"]["parts"][-1]["text"])[
+            "uci"
+        ]
 
     def generate(self, instructions, notes):
         key = os.environ["GEMINI_API_KEY"]

@@ -125,6 +125,15 @@ def rail(draw, scene, board, view, overlay, countdown, font, fit):
         )
         draw.text((x, 142), tag.upper(), font=font(23), fill=GOLD, anchor="lm")
     if scene["kind"] == "challenge":
+        if "category" in scene:
+            draw.rectangle((x, 105, 1830, 174), fill=INK)
+            draw.text(
+                (x, 140),
+                "VIEWER CHALLENGE  /  " + scene["category"].upper(),
+                font=font(22),
+                fill=TEAL,
+                anchor="lm",
+            )
         draw.rectangle((x, 282, 1820, 635), fill=INK)
         for j, part in enumerate(textwrap.wrap(scene["question"], 36)):
             draw.text((x, 306 + j * 54), part, font=font(39), fill=WHITE)

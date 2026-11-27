@@ -1,8 +1,18 @@
 # Beyond the Move
 
-Turn a PGN into a narrated, subtitled chess film. The Phase 2 CLI analyzes every played move, builds an educational storyboard, records the narration and renders a standalone 1080p MP4.
+Turn a PGN into a narrated, subtitled chess film. The CLI analyzes every played move, builds an educational storyboard, records the narration and renders a standalone 1080p MP4.
 
-[Play the Opera Game](production/phase2/opera-6b0acae615ba91fb/output/final_video.mp4) · [Play Réti–Tartakower](production/phase2/game-7049fba5151ec9de/output/final_video.mp4) · [Phase 2 report](PHASE_2_REPORT.md) · [Implementation status](IMPLEMENTATION_STATUS.md)
+[Play the Phase 2 Opera Game](production/phase2/opera-6b0acae615ba91fb/output/final_video.mp4) · [Play Réti–Tartakower](production/phase2/game-7049fba5151ec9de/output/final_video.mp4) · [Phase 2 report](PHASE_2_REPORT.md) · [Implementation status](IMPLEMENTATION_STATUS.md)
+
+## Phase 3 signature films
+
+Generate a narrated video from a new PGN using the local signature profile:
+
+```sh
+.venv/bin/btm produce --config profiles/signature.json --pgn "/path/to/game.pgn" --max-usd 0
+```
+
+Open `output/final_video.mp4` inside the directory printed by the CLI. The profile selects split-board comparisons, Alex/Sam discussions, detective rewinds, viewer challenges and strategic maps from each game's verified analysis. The supplied voices are for macOS. Change the voice IDs for your speech adapter when running elsewhere. Implementation details, feature switches, output contracts and production results are in the [Phase 3 guide](design/phase-3.md) and [implementation report](PHASE_3_REPORT.md).
 
 ## Generate a video from your PGN
 

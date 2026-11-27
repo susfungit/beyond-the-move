@@ -1,6 +1,10 @@
 # Implementation status
 
-## Phase 2 educational edition
+## Phase 3 signature edition
+
+The existing CLI produces split-board comparisons, verified two-voice exchanges, retrospective investigations and strategic diagrams. Investigators use local deterministic policies by default. Alex and Sam can optionally use a token- and cost-limited candidate selector. The [implementation report](PHASE_3_REPORT.md) lists measured results and editorial limitations. The [production guide](design/phase-3.md) describes configuration, evidence and reproducible commands.
+
+## Archived Phase 2 educational edition
 
 The CLI renders educational films from general PGNs with per-ply teaching scores, verified diagram witnesses, adaptive timing, labeled single-board variations, automated viewer questions, selective engine reveals, progressive evaluation history and three position-linked lesson cards. The packaged schemas, six role briefs, media renderer and review checks support both editions.
 

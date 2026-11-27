@@ -8,3 +8,9 @@ Run commands from this directory. Use the existing staged Python CLI, the local 
 - Bind visuals and subtitles to measured speech anchors. Keep generated lessons tied to board evidence. Preserve the archived Phase 1 replay path and its edit digest when changing educational behavior.
 - Use the reference text adapter and mock speech for tests. Run `.venv/bin/python -m pytest -q`. For a real local film, use `.venv/bin/btm produce --pgn fixtures/reti-tartakower.pgn --max-usd 0`.
 - Update schema, prompt, validation and regression coverage together when changing a role boundary. Document measured production results separately from automated test fixtures.
+
+## Signature investigations
+
+Alex, Sam, Chess Detective and Variation Explorer own their independent briefs under `src/beyond_the_move/agents/prompts/`. Route their position requests through `agent_tools.Tools`. Record an evidence ID, actual search depth and explicit point of view whenever reporting a search. Preserve a separate state for each comparison lane and restore the mainline cursor after every optional scene.
+
+Use `profiles/signature.json` with `--max-usd 0` for the local demonstration. Persist investigator failures and open questions, and validate both evidence and compiled shots before rendering. Keep per-speaker sentence caches and use measured sample offsets for dialogue. Run all three edition integration tests when changing shared media code. The [Phase 3 guide](design/phase-3.md) describes the role protocols, limits and artifacts.

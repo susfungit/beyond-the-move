@@ -32,6 +32,11 @@ def preview(run, scene_id):
         for c in timeline["cues"]
         if c["beat"] in scene["beats"]
     ]
+    timeline["clips"] = [
+        dict(c, start_sample=c["start_sample"] - a)
+        for c in timeline["clips"]
+        if c["beat"] in scene["beats"]
+    ]
     board["scenes"] = [scene]
     dest = run / "visuals/previews" / (scene_id + ".mp4")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -42,9 +47,10 @@ def preview(run, scene_id):
             tmp / "content/production_script.json",
             read(run / "content/production_script.json"),
         )
-        with wave.open(str(run / "audio/mixed_audio.wav")) as src, wave.open(
-            str(tmp / "audio/mixed_audio.wav"), "wb"
-        ) as target:
+        with (
+            wave.open(str(run / "audio/mixed_audio.wav")) as src,
+            wave.open(str(tmp / "audio/mixed_audio.wav"), "wb") as target,
+        ):
             target.setparams(src.getparams())
             src.setpos(a)
             target.writeframes(src.readframes(b - a))

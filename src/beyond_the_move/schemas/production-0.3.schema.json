@@ -1,0 +1,1799 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:beyond-the-move:signature:0.3",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/signature"
+    },
+    {
+      "$ref": "#/$defs/storyboard"
+    },
+    {
+      "$ref": "#/$defs/configuration"
+    },
+    {
+      "$ref": "#/$defs/audio"
+    }
+  ],
+  "$defs": {
+    "score": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "cp_white": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "cp_white"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mate_for": {
+              "enum": [
+                "white",
+                "black"
+              ]
+            },
+            "moves": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "mate_for",
+            "moves"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "terminal": {
+              "enum": [
+                "white_win",
+                "black_win",
+                "draw"
+              ]
+            }
+          },
+          "required": [
+            "terminal"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "move",
+            "hold",
+            "arrow",
+            "highlight",
+            "branch",
+            "restore",
+            "evaluation",
+            "caption_card",
+            "sound",
+            "material",
+            "challenge",
+            "reveal",
+            "diagram"
+          ]
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lane": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "minLength": 1
+        },
+        "move": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "squares": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8]$"
+          },
+          "minItems": 0
+        },
+        "label": {
+          "type": "string"
+        },
+        "diagram": {
+          "$ref": "#/$defs/diagram"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "anchor",
+        "lane",
+        "position",
+        "move",
+        "line",
+        "squares",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "diagram": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "move_arrow",
+            "attack",
+            "defense",
+            "highlight",
+            "piece",
+            "pin",
+            "fork",
+            "skewer",
+            "discovery",
+            "king_safety",
+            "pawn_structure",
+            "activity",
+            "control",
+            "material",
+            "comparison",
+            "legal_capture"
+          ]
+        },
+        "squares": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8]$"
+          }
+        },
+        "meaning": {
+          "enum": [
+            "geometric",
+            "legal",
+            "transition",
+            "placement"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "squares",
+        "meaning",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "map": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "control",
+            "mobility",
+            "defenders",
+            "king_zone",
+            "pawn_change",
+            "pawn_support",
+            "coordination",
+            "route",
+            "files",
+            "comparison",
+            "threat_evolution",
+            "compensation"
+          ]
+        },
+        "meaning": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "squares": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8]$"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-h][1-8]$"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "moves": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "meaning",
+        "title",
+        "squares",
+        "links",
+        "weights",
+        "moves"
+      ],
+      "additionalProperties": false
+    },
+    "settings3": {
+      "type": "object",
+      "properties": {
+        "parallel": {
+          "type": "boolean"
+        },
+        "dual": {
+          "type": "boolean"
+        },
+        "detective": {
+          "type": "boolean"
+        },
+        "explorer": {
+          "type": "boolean"
+        },
+        "strategic": {
+          "type": "boolean"
+        },
+        "cinematic": {
+          "type": "boolean"
+        },
+        "sound": {
+          "type": "boolean"
+        },
+        "max_splits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_discussions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_maps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "engine_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lookback": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "search_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "voices": {
+          "type": "object",
+          "properties": {
+            "alex": {
+              "type": "string"
+            },
+            "sam": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "alex",
+            "sam"
+          ],
+          "additionalProperties": false
+        },
+        "personalities": {
+          "type": "object",
+          "properties": {
+            "alex": {
+              "enum": [
+                "forcing",
+                "positional"
+              ]
+            },
+            "sam": {
+              "enum": [
+                "forcing",
+                "positional"
+              ]
+            }
+          },
+          "required": [
+            "alex",
+            "sam"
+          ],
+          "additionalProperties": false
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mode": {
+          "enum": [
+            "synchronized",
+            "sequential"
+          ]
+        },
+        "map_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "focus": {
+          "enum": [
+            "both",
+            "alternative",
+            "actual"
+          ]
+        },
+        "agent_backend": {
+          "enum": [
+            "local",
+            "provider"
+          ]
+        }
+      },
+      "required": [
+        "parallel",
+        "dual",
+        "detective",
+        "explorer",
+        "strategic",
+        "cinematic",
+        "sound",
+        "max_splits",
+        "max_discussions",
+        "max_cases",
+        "max_maps",
+        "rounds",
+        "tool_calls",
+        "engine_calls",
+        "depth",
+        "lookback",
+        "seconds",
+        "search_seconds",
+        "tokens",
+        "voices",
+        "personalities",
+        "categories",
+        "mode",
+        "map_kinds",
+        "focus",
+        "agent_backend"
+      ],
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "enum": [
+            "alex",
+            "sam"
+          ]
+        },
+        "position": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+        },
+        "objective": {
+          "type": "string"
+        },
+        "candidate": {
+          "type": "string",
+          "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+        },
+        "line": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "score": {
+          "$ref": "#/$defs/score"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "observation": {
+          "type": "string"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "role",
+        "position",
+        "objective",
+        "candidate",
+        "line",
+        "score",
+        "depth",
+        "evidence",
+        "observation",
+        "seconds"
+      ],
+      "additionalProperties": false
+    },
+    "dialogue": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "enum": [
+                  "alex",
+                  "sam"
+                ]
+              },
+              "of": {
+                "enum": [
+                  "alex",
+                  "sam"
+                ]
+              },
+              "decision": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "by",
+              "of",
+              "decision",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "verdict": {
+          "type": "string"
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dialogue": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "speaker": {
+                "enum": [
+                  "alex",
+                  "sam"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "speaker",
+              "text",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "origin",
+        "rounds",
+        "findings",
+        "reviews",
+        "verdict",
+        "unresolved",
+        "dialogue"
+      ],
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+        },
+        "objective": {
+          "type": "string"
+        },
+        "examined": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^p[0-9]+$"
+          }
+        },
+        "contributors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "type": "string",
+                "pattern": "^p[0-9]+$"
+              },
+              "square": {
+                "type": "string",
+                "pattern": "^[a-h][1-8]$"
+              },
+              "observation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "position",
+              "square",
+              "observation"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "immediate": {
+          "type": "string"
+        },
+        "actual": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "alternative": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "score": {
+          "$ref": "#/$defs/score"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "limitations": {
+          "type": "string"
+        },
+        "lesson": {
+          "type": "string"
+        },
+        "visualizations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "origin",
+        "target",
+        "objective",
+        "examined",
+        "contributors",
+        "immediate",
+        "actual",
+        "alternative",
+        "score",
+        "depth",
+        "evidence",
+        "confidence",
+        "limitations",
+        "lesson",
+        "visualizations"
+      ],
+      "additionalProperties": false
+    },
+    "parallel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+        },
+        "actual": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "alternative": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "actual_score": {
+          "$ref": "#/$defs/score"
+        },
+        "alternative_score": {
+          "$ref": "#/$defs/score"
+        },
+        "actual_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alternative_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "sequential",
+            "synchronized"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lesson": {
+          "type": "string"
+        },
+        "endpoints": {
+          "type": "object",
+          "properties": {
+            "actual": {
+              "type": "string"
+            },
+            "alternative": {
+              "type": "string"
+            },
+            "material_delta": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "actual",
+            "alternative",
+            "material_delta"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "origin",
+        "actual",
+        "alternative",
+        "actual_score",
+        "alternative_score",
+        "actual_depth",
+        "alternative_depth",
+        "source",
+        "mode",
+        "evidence",
+        "lesson",
+        "endpoints"
+      ],
+      "additionalProperties": false
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+        },
+        "args": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "error",
+            "limited"
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "result": {},
+        "error": {
+          "type": "string"
+        },
+        "cache": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "actor",
+        "name",
+        "position",
+        "args",
+        "status",
+        "seconds"
+      ],
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.3"
+        },
+        "game_id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "signature"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings3"
+        },
+        "parallel": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parallel"
+          }
+        },
+        "investigations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/case"
+          }
+        },
+        "discussions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dialogue"
+          }
+        },
+        "maps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string",
+                "pattern": "^p[0-9]+$"
+              },
+              "diagram": {
+                "$ref": "#/$defs/map"
+              }
+            },
+            "required": [
+              "origin",
+              "diagram"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "narrative": {
+          "type": "object",
+          "properties": {
+            "theme": {
+              "type": "string"
+            },
+            "hook": {
+              "type": "string"
+            },
+            "conflict": {
+              "type": "string"
+            },
+            "turning_points": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^p[0-9]+$"
+              }
+            },
+            "climax": {
+              "type": "string",
+              "pattern": "^p[0-9]+$"
+            },
+            "resolution": {
+              "type": "string"
+            },
+            "pacing": {
+              "type": "string"
+            },
+            "momentum": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^p[0-9]+$"
+              }
+            }
+          },
+          "required": [
+            "theme",
+            "hook",
+            "conflict",
+            "turning_points",
+            "climax",
+            "resolution",
+            "pacing",
+            "momentum"
+          ],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+                  }
+                }
+              },
+              "comment": {
+                "type": "string"
+              },
+              "annotator": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "lines",
+              "comment",
+              "annotator"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "challenge_categories": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "position": {
+                "type": "string",
+                "pattern": "^p[0-9]+$"
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "termination": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "role",
+              "position",
+              "seconds",
+              "termination"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        },
+        "usage": {
+          "type": "object",
+          "properties": {
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "tool_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "engine_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "engine_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reserved_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "estimated_usd": {
+              "type": "number",
+              "minimum": 0
+            },
+            "rounds": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "seconds",
+            "tool_calls",
+            "engine_calls",
+            "engine_seconds",
+            "reserved_tokens",
+            "input_tokens",
+            "output_tokens",
+            "estimated_usd",
+            "rounds"
+          ],
+          "additionalProperties": false
+        },
+        "explorations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string",
+                "pattern": "^p[0-9]+$"
+              },
+              "line": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+                }
+              },
+              "purpose": {
+                "type": "string"
+              },
+              "point": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "origin",
+              "line",
+              "purpose",
+              "point",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "corrections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "position": {
+                "type": "string",
+                "pattern": "^p[0-9]+$"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "role",
+              "position",
+              "reason",
+              "action"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "game_id",
+        "kind",
+        "settings",
+        "parallel",
+        "investigations",
+        "discussions",
+        "maps",
+        "narrative",
+        "annotations",
+        "challenge_categories",
+        "runs",
+        "tools",
+        "usage",
+        "explorations",
+        "corrections"
+      ],
+      "additionalProperties": false
+    },
+    "lane": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "move": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "move"
+      ],
+      "additionalProperties": false
+    },
+    "shot": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+        },
+        "left": {
+          "$ref": "#/$defs/lane"
+        },
+        "right": {
+          "$ref": "#/$defs/lane"
+        },
+        "focus": {
+          "enum": [
+            "both",
+            "alternative",
+            "actual",
+            "restore"
+          ]
+        },
+        "anchor": {
+          "type": "string"
+        },
+        "speaker": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "alex",
+            "sam"
+          ]
+        },
+        "candidate": {
+          "type": "string",
+          "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+        },
+        "highlight": {
+          "type": "string",
+          "pattern": "^[a-h][1-8]$"
+        },
+        "rewind": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^p[0-9]+$"
+          }
+        },
+        "map": {
+          "$ref": "#/$defs/map"
+        },
+        "hypothetical": {
+          "type": "boolean"
+        },
+        "restore": {
+          "type": "boolean"
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/score"
+          }
+        },
+        "depths": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "position",
+        "anchor",
+        "speaker"
+      ],
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "hook",
+            "intro",
+            "mainline",
+            "variation",
+            "challenge",
+            "climax",
+            "lessons",
+            "outro",
+            "parallel",
+            "discussion",
+            "strategic",
+            "detective"
+          ]
+        },
+        "chapter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 0
+        },
+        "evaluation": {
+          "enum": [
+            "hidden",
+            "shown",
+            "on_cue"
+          ]
+        },
+        "transition": {
+          "enum": [
+            "cut",
+            "fade",
+            "hold",
+            "dissolve"
+          ]
+        },
+        "pause_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "diagram_position": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lesson_number": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "played": {
+              "$ref": "#/$defs/score"
+            },
+            "alternative": {
+              "$ref": "#/$defs/score"
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "played",
+            "alternative",
+            "depth"
+          ],
+          "additionalProperties": false
+        },
+        "signature": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "shots": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/shot"
+              }
+            },
+            "sound": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "title",
+            "shots",
+            "sound"
+          ],
+          "additionalProperties": false
+        },
+        "chapter_card": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "chapter",
+        "entry",
+        "exit",
+        "beats",
+        "events",
+        "evaluation",
+        "transition",
+        "pause_ms"
+      ],
+      "additionalProperties": false
+    },
+    "storyboard": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "storyboard"
+        },
+        "schema_version": {
+          "const": "0.3"
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scene"
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/score"
+          }
+        },
+        "critical": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "schema_version",
+        "game_id",
+        "scenes",
+        "history",
+        "critical"
+      ],
+      "additionalProperties": false
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.3"
+        },
+        "kind": {
+          "const": "configuration"
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "style": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locale": {
+          "const": "en"
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pronunciations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_seconds": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variation_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "challenge_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluation": {
+          "enum": [
+            "always",
+            "hidden",
+            "after_commentary",
+            "after_challenge",
+            "after_variation"
+          ]
+        },
+        "llm": {
+          "$ref": "#/$defs/provider"
+        },
+        "tts": {
+          "$ref": "#/$defs/provider"
+        },
+        "max_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "engine": {
+          "$ref": "#/$defs/engine"
+        },
+        "education": {
+          "$ref": "#/$defs/settings"
+        },
+        "signature": {
+          "$ref": "#/$defs/settings3"
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "game_id",
+        "audience",
+        "style",
+        "locale",
+        "voice",
+        "pronunciations",
+        "theme",
+        "fps",
+        "target_seconds",
+        "variation_count",
+        "challenge_count",
+        "evaluation",
+        "llm",
+        "tts",
+        "max_usd",
+        "engine",
+        "education",
+        "signature"
+      ],
+      "additionalProperties": false
+    },
+    "provider": {
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential_env": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "adapter",
+        "model",
+        "credential_env"
+      ],
+      "additionalProperties": false
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nnue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "critical_depth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "multipv": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 5
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hash_mb": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "build",
+        "nnue",
+        "depth",
+        "critical_depth",
+        "multipv",
+        "threads",
+        "hash_mb"
+      ],
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "swing_cp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gap_cp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answer_cp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "critical": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "countdown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_branch_plies": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_spacing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluation_mode": {
+          "enum": [
+            "always",
+            "hidden",
+            "after_commentary",
+            "after_challenge",
+            "after_variation"
+          ]
+        }
+      },
+      "required": [
+        "swing_cp",
+        "gap_cp",
+        "answer_cp",
+        "critical",
+        "countdown",
+        "max_branch_plies",
+        "min_spacing",
+        "evaluation_mode"
+      ],
+      "additionalProperties": false
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.3"
+        },
+        "kind": {
+          "const": "audio"
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_rate": {
+          "const": 48000
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clip"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "game_id",
+        "sample_rate",
+        "clips"
+      ],
+      "additionalProperties": false
+    },
+    "clip": {
+      "type": "object",
+      "properties": {
+        "beat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "marks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "speaker": {
+          "enum": [
+            "narrator",
+            "alex",
+            "sam"
+          ]
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "beat",
+        "path",
+        "sample_count",
+        "marks",
+        "speaker",
+        "voice"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

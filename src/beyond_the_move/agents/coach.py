@@ -343,9 +343,9 @@ def describe(board, move, previous, row, earlier_positions, history, frequency):
     return idea, text
 
 
-def prepare(game, analysis):
+def prepare(game, analysis, *, use_archive=True):
 
-    curated = read(ROOT / "assets/opera.json") if opera(game) else []
+    curated = read(ROOT / "assets/opera.json") if use_archive and opera(game) else []
     notes = {}
     history = []
     frequency = Counter()

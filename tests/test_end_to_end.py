@@ -13,7 +13,7 @@ from beyond_the_move.storage import ROOT, read
 BASE = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("edition", [1, 2])
+@pytest.mark.parametrize("edition", [1, 2, 3])
 def test_real_engine_and_mp4_with_mock_speech(tmp_path, monkeypatch, edition):
     engine = (
         os.getenv("STOCKFISH_PATH")
@@ -47,7 +47,7 @@ def test_real_engine_and_mp4_with_mock_speech(tmp_path, monkeypatch, edition):
         critical_depth=6,
         fps=12,
         variation_count=1,
-        challenge_count=edition - 1,
+        challenge_count=min(1, edition - 1),
         edition=edition,
         education={"countdown": 1},
     )

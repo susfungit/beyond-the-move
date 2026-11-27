@@ -49,7 +49,7 @@ def main():
             "after_variation",
         ],
     )
-    parser.add_argument("--edition", type=int, choices=[1, 2])
+    parser.add_argument("--edition", type=int, choices=[1, 2, 3])
     parser.add_argument("--root", type=Path, default=None)
     args = parser.parse_args()
     cfg = read(ROOT / "presets/opera.json")
@@ -109,7 +109,10 @@ def main():
         )
     )
     run = ProductionOrchestrator(
-        args.root or Path("production/phase2" if cfg["edition"] == 2 else "production"),
+        args.root
+        or Path(
+            f"production/phase{cfg['edition']}" if cfg["edition"] >= 2 else "production"
+        ),
         home,
         cfg,
         args.through,

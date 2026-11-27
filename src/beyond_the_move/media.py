@@ -14,7 +14,7 @@ from pathlib import Path
 import chess
 from PIL import Image, ImageDraw, ImageFont
 
-from . import broadcast
+from . import broadcast, signature_media, strategy
 from .storage import ROOT, digest, file_hash, read, save, write
 
 W, H = 1920, 1080
@@ -314,11 +314,15 @@ def render(run, game, story, tl, positions, ffmpeg):
         version = [
             file_hash(Path(__file__)),
             file_hash(Path(broadcast.__file__)),
+            file_hash(Path(signature_media.__file__)),
+            file_hash(Path(strategy.__file__)),
             story.get("history"),
             story.get("critical"),
         ]
         for scene, span in zip(story["scenes"], tl["scenes"]):
-            local_cues = cues_by_beat.get(scene["beats"][0], [])
+            local_cues = [
+                cue for key in scene["beats"] for cue in cues_by_beat.get(key, [])
+            ]
             offset = span["start_frame"]
             base_sample = round(offset * 48000 / fps)
             relative_cues = [
@@ -405,7 +409,7 @@ def render(run, game, story, tl, positions, ffmpeg):
             if over and "diagram" in over:
                 frames.update(range(overlay_at, min(end, overlay_at + ramp) + 1, 2))
             captions = {}
-            for cue in cues_by_beat.get(scene["beats"][0], []):
+            for cue in local_cues:
                 a, b = (
                     round(cue[k] * fps / 48000) for k in ("start_sample", "end_sample")
                 )
@@ -416,6 +420,33 @@ def render(run, game, story, tl, positions, ffmpeg):
             countdown_frames = round(scene["pause_ms"] * fps / 1000)
             if scene["kind"] == "challenge":
                 frames.update(range(end - countdown_frames, end, fps))
+            shots = scene.get("signature", {}).get("shots", [])
+            shot_frames = [timing[shot["anchor"]]["frame"] for shot in shots]
+            shot_lengths = []
+            for j, (shot, f) in enumerate(zip(shots, shot_frames)):
+                duration = min(
+                    (shot_frames[j + 1] if j + 1 < len(shots) else end) - f,
+                    round(
+                        (
+                            1.1
+                            if "rewind" in shot
+                            else 0.48
+                            * max(1, len(shot.get("map", {}).get("moves", [])))
+                        )
+                        * fps
+                    ),
+                )
+                shot_lengths.append(max(1, duration))
+                frames.add(f)
+                if (
+                    "rewind" in shot
+                    or "map" in shot
+                    or shot.get("focus") in ("alternative", "actual")
+                    or any(shot.get(k, {}).get("move") for k in ("left", "right"))
+                ):
+                    frames.update(range(f, f + duration + 1))
+            if scene.get("chapter_card"):
+                frames.update(range(start, min(end, start + fps // 2) + 1, 2))
             sequence = sorted(f for f in frames if start <= f <= end)
             origin = event["position"]
             if origin.startswith("v"):
@@ -434,7 +465,7 @@ def render(run, game, story, tl, positions, ffmpeg):
                     else 0
                 )
                 view = None
-                if story.get("schema_version") == "0.2":
+                if story.get("schema_version") in ("0.2", "0.3"):
                     on_game = move is not None and event["lane"] == "game"
                     cursor = main + int(on_game)
                     visible = scene["kind"] != "challenge" and (
@@ -459,18 +490,36 @@ def render(run, game, story, tl, positions, ffmpeg):
                         overlay_progress=max(0, min(1, (a - overlay_at) / ramp)),
                         lesson_reference=reference,
                     )
-                image = picture(
-                    game,
-                    scene,
-                    state,
-                    move,
-                    t,
-                    over if a >= overlay_at else None,
-                    main + int(move is not None and event["lane"] == "game" and t >= 1),
-                    cap,
-                    countdown,
-                    view,
-                )
+                if shots:
+                    j = max(0, bisect.bisect_right(shot_frames, a) - 1)
+                    image = signature_media.frame(
+                        game,
+                        scene,
+                        shots[j],
+                        min(1, (a - shot_frames[j]) / shot_lengths[j]),
+                        cap,
+                        positions,
+                        story["history"],
+                        scene["evaluation"] == "shown",
+                    )
+                else:
+                    image = picture(
+                        game,
+                        scene,
+                        state,
+                        move,
+                        t,
+                        over if a >= overlay_at else None,
+                        main
+                        + int(move is not None and event["lane"] == "game" and t >= 1),
+                        cap,
+                        countdown,
+                        view,
+                    )
+                if "chapter_card" in scene and a - start < fps * 0.5:
+                    image = signature_media.chapter(
+                        image, scene["chapter_card"], (a - start) / (fps * 0.5)
+                    )
                 filename = f"frame-{len(recipe):04}.png"
                 image.save(folder / filename, compress_level=1)
                 recipe.append([filename, b - a])
