@@ -1,0 +1,17 @@
+{
+  "edition": 2,
+  "llm": "reference",
+  "tts": "local",
+  "challenge_count": 3,
+  "variation_count": 2,
+  "education": {
+    "evaluation_mode": "after_commentary",
+    "swing_cp": 90,
+    "gap_cp": 85,
+    "answer_cp": 30,
+    "critical": 0.58,
+    "countdown": 6,
+    "min_spacing": 3,
+    "max_branch_plies": 6
+  }
+}

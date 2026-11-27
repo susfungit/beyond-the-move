@@ -1,0 +1,2 @@
+Resolve references, replay every move, verify complete coverage, reject unmarked branch transitions and flag interpretive language for editorial review.
+Verify diagram witnesses, chronology of challenges, principal variations, lesson references and the White-perspective score history before synthesis.

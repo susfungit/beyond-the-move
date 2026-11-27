@@ -1,0 +1,6 @@
+{
+  "llm": "replay",
+  "tts": "local",
+  "draft": "fixtures/opera-gemini-draft.json",
+  "edits": "fixtures/opera-reviewed-edits.json"
+}

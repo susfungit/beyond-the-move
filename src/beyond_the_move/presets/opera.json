@@ -1,0 +1,20 @@
+{
+  "depth": 18,
+  "critical_depth": 22,
+  "multipv": 3,
+  "threads": 1,
+  "hash_mb": 128,
+  "challenge_count": 3,
+  "variation_count": 2,
+  "fps": 30,
+  "pronunciations": {
+    "Isouard": "Ee zoo ar",
+    "Morphy": "Morfee"
+  },
+  "audience": "beginner and intermediate",
+  "style": "educational",
+  "locale": "en",
+  "target_seconds": 510,
+  "theme": "midnight",
+  "evaluation": "hidden"
+}

@@ -1,0 +1,2 @@
+Select legal teaching examples from the supplied board facts. Mark hypotheses and hypothetical lines. Give each played half-move one concrete consequence.
+Select teachable decisions using the scored board witnesses. Record acceptable answers and a legal supporting line for each challenge.

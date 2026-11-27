@@ -1,0 +1,72 @@
+{
+  "schema_version": "0.1",
+  "kind": "storyboard",
+  "game_id": "opera-1858",
+  "scenes": [
+    {
+      "id": "finale",
+      "kind": "climax",
+      "chapter": "Clearing the d-file",
+      "entry": "p30",
+      "exit": "p33",
+      "beats": [
+        "offer",
+        "accept",
+        "mate",
+        "support"
+      ],
+      "events": [
+        {
+          "id": "white-16",
+          "kind": "move",
+          "anchor": "offer.move",
+          "lane": "game",
+          "position": "p30",
+          "move": "b3b8",
+          "line": null,
+          "squares": [],
+          "label": "16.Qb8+"
+        },
+        {
+          "id": "black-16",
+          "kind": "move",
+          "anchor": "accept.move",
+          "lane": "game",
+          "position": "p31",
+          "move": "d7b8",
+          "line": null,
+          "squares": [],
+          "label": "16...Nxb8"
+        },
+        {
+          "id": "white-17",
+          "kind": "move",
+          "anchor": "mate.move",
+          "lane": "game",
+          "position": "p32",
+          "move": "d1d8",
+          "line": null,
+          "squares": [],
+          "label": "17.Rd8#"
+        },
+        {
+          "id": "bishop-protection",
+          "kind": "arrow",
+          "anchor": "support.diagonal",
+          "lane": "game",
+          "position": "p33",
+          "move": null,
+          "line": null,
+          "squares": [
+            "g5",
+            "d8"
+          ],
+          "label": "Bishop protects rook"
+        }
+      ],
+      "evaluation": "hidden",
+      "transition": "hold",
+      "pause_ms": 1000
+    }
+  ]
+}

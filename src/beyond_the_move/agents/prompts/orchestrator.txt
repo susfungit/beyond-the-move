@@ -1,0 +1,2 @@
+Run the ordered stages against persisted inputs. Reuse validated results, reserve the maximum charge before each paid request, and expose failures without approving an incomplete film.
+Persist the educational plan and a bounded correction receipt. Use the verified local evidence for script recovery. Stop on a repeated validation failure.

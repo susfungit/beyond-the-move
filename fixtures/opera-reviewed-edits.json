@@ -1,0 +1,28 @@
+{
+  "game_sha256": "6b0acae615ba91fb10fc0ee168ac88df1ec1c2316e93dbc3367be96bfa565972",
+  "script_digest": "b9bf01d6ce1ac555da66572467256f5683c391bd27c931048fc4e6b078bcd350",
+  "beats": {
+    "m1": "Pawn to E 4. White claims a share of the center. Moving the king pawn also opens two doors behind it, one for the queen and one for the bishop on f1.",
+    "m3": "Knight to F 3. The knight comes out with a job already waiting. It attacks the pawn on e5, so Black has a concrete problem to solve.",
+    "m4": "Pawn to D 6. The d pawn protects e5. It also occupies the square directly in front of Black\u2019s dark squared bishop, which will need another way into the game.",
+    "m6": "Bishop to G 4. The bishop pins the knight to the queen. The knight is legally free to move, but doing so would expose a piece worth much more.",
+    "m7": "Pawn takes E 5. White captures on e5. Before counting who can take back, look down the d file. The white pawn that used to block the queen has left it.",
+    "m9": "Queen takes F 3. The queen recaptures and steps onto a diagonal leading toward f7. Keep that square in mind when the bishop leaves its starting place.",
+    "m12": "Knight to F 6. The knight develops and blocks the queen\u2019s path up the f file. The bishop on c4 still eyes f7, and the white queen can find another angle.",
+    "m13": "Queen to B 3. The queen looks up the b file at b7 and along the diagonal toward f7. One move asks Black to pay attention to both wings.",
+    "m14": "Queen to E 7. The queen guards f7. That helps meet the immediate pressure, while b7 still invites a capture. Is collecting that pawn the best use of White\u2019s time?",
+    "m16": "Pawn to C 6. Black\u2019s c pawn now controls b5 and d5. Imagine taking that pawn off c6 for a moment. Which of those squares would lose its pawn defender?",
+    "m17": "Bishop to G 5. The bishop pins the knight on f6 to the queen on e7. The knight could legally move, but Black would have to reckon with the queen behind it.",
+    "m18": "Pawn to B 5. The b pawn attacks the bishop. A retreat is the obvious reaction. Before choosing one, see whether White has a forcing move with another piece.",
+    "m20": "Pawn takes B 5. The c pawn accepts the knight. Black has won a piece for the moment. The price is that b5 is now a square the white bishop can reach by capturing.",
+    "m22": "Knight from B 8 to D 7. The queen\u2019s knight blocks on d7. It stands between the bishop and its own king, so moving off that diagonal would uncover check.",
+    "m23": "Castles queenside. Watch the rook in the corner. Castling takes the king to c1 and brings the rook to d1. The same move that shelters the king puts pressure on d7.",
+    "m25": "Rook takes D 7. The rook takes the pinned knight. Material alone makes this exchange look costly. White still has a second rook ready to use the same open file.",
+    "m26": "Rook takes D 7. The black rook takes back on d7. It inherits the knight\u2019s problem. The white bishop on b5 looks straight through that rook toward the king.",
+    "m28": "Queen to E 6. The queen leaves the diagonal of the bishop on g5. Black\u2019s knight on f6 can now capture on d7 without uncovering an attack on the queen.",
+    "m31": "Queen to B 8, check. The queen offers herself on b8 with check. The idea is remarkably precise. If the knight takes the queen, it clears the d file for the rook.",
+    "m33": "Rook to D 8, checkmate. The rook reaches d8. Checkmate. Could the king capture the rook? Follow the diagonal back to g5. The bishop that White developed on move nine still protects d8.",
+    "m8": "Bishop takes F 3. Black gives up the bishop to remove the knight before recovering the central pawn. Watch which white piece recaptures on f3.",
+    "m2": "Pawn to E 5. Black does the same. The two pawns face each other. Neither can capture the other head-on. Now a knight can change the balance."
+  }
+}

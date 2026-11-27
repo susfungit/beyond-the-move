@@ -1,0 +1,913 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:beyond-the-move:education:0.2",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/education"
+    },
+    {
+      "$ref": "#/$defs/storyboard"
+    },
+    {
+      "$ref": "#/$defs/narrative"
+    },
+    {
+      "$ref": "#/$defs/configuration"
+    }
+  ],
+  "$defs": {
+    "score": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "cp_white": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "cp_white"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mate_for": {
+              "enum": [
+                "white",
+                "black"
+              ]
+            },
+            "moves": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "mate_for",
+            "moves"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "terminal": {
+              "enum": [
+                "white_win",
+                "black_win",
+                "draw"
+              ]
+            }
+          },
+          "required": [
+            "terminal"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "move",
+            "hold",
+            "arrow",
+            "highlight",
+            "branch",
+            "restore",
+            "evaluation",
+            "caption_card",
+            "sound",
+            "material",
+            "challenge",
+            "reveal",
+            "diagram"
+          ]
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lane": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "minLength": 1
+        },
+        "move": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "squares": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8]$"
+          },
+          "minItems": 0
+        },
+        "label": {
+          "type": "string"
+        },
+        "diagram": {
+          "$ref": "#/$defs/diagram"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "anchor",
+        "lane",
+        "position",
+        "move",
+        "line",
+        "squares",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "hook",
+            "intro",
+            "mainline",
+            "variation",
+            "challenge",
+            "climax",
+            "lessons",
+            "outro"
+          ]
+        },
+        "chapter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 0
+        },
+        "evaluation": {
+          "enum": [
+            "hidden",
+            "shown",
+            "on_cue"
+          ]
+        },
+        "transition": {
+          "enum": [
+            "cut",
+            "fade",
+            "hold"
+          ]
+        },
+        "pause_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "diagram_position": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lesson_number": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "played": {
+              "$ref": "#/$defs/score"
+            },
+            "alternative": {
+              "$ref": "#/$defs/score"
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "played",
+            "alternative",
+            "depth"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "chapter",
+        "entry",
+        "exit",
+        "beats",
+        "events",
+        "evaluation",
+        "transition",
+        "pause_ms"
+      ],
+      "additionalProperties": false
+    },
+    "storyboard": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "storyboard"
+        },
+        "schema_version": {
+          "const": "0.2"
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scene"
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/score"
+          }
+        },
+        "critical": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "schema_version",
+        "game_id",
+        "scenes",
+        "history",
+        "critical"
+      ],
+      "additionalProperties": false
+    },
+    "diagram": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "move_arrow",
+            "attack",
+            "defense",
+            "highlight",
+            "piece",
+            "pin",
+            "fork",
+            "skewer",
+            "discovery",
+            "king_safety",
+            "pawn_structure",
+            "activity",
+            "control",
+            "material",
+            "comparison",
+            "legal_capture"
+          ]
+        },
+        "squares": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8]$"
+          }
+        },
+        "meaning": {
+          "enum": [
+            "geometric",
+            "legal",
+            "transition",
+            "placement"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "squares",
+        "meaning",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "challenge": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "type": {
+          "enum": [
+            "best",
+            "predict",
+            "defense",
+            "mate",
+            "threat",
+            "tactic"
+          ]
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "line": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+          }
+        },
+        "difficulty": {
+          "enum": [
+            "beginner",
+            "intermediate",
+            "advanced"
+          ]
+        },
+        "importance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "countdown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checking_squares": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-h][1-8]$"
+          }
+        }
+      },
+      "required": [
+        "origin",
+        "index",
+        "type",
+        "question",
+        "answers",
+        "candidates",
+        "line",
+        "difficulty",
+        "importance",
+        "countdown",
+        "explanation",
+        "checking_squares"
+      ],
+      "additionalProperties": false
+    },
+    "moment": {
+      "type": "object",
+      "properties": {
+        "ply": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "minLength": 1
+        },
+        "importance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "visual": {
+          "$ref": "#/$defs/diagram"
+        }
+      },
+      "required": [
+        "ply",
+        "position",
+        "importance",
+        "reasons",
+        "visual"
+      ],
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "swing_cp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gap_cp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answer_cp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "critical": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "countdown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_branch_plies": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_spacing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluation_mode": {
+          "enum": [
+            "always",
+            "hidden",
+            "after_commentary",
+            "after_challenge",
+            "after_variation"
+          ]
+        }
+      },
+      "required": [
+        "swing_cp",
+        "gap_cp",
+        "answer_cp",
+        "critical",
+        "countdown",
+        "max_branch_plies",
+        "min_spacing",
+        "evaluation_mode"
+      ],
+      "additionalProperties": false
+    },
+    "education": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "education"
+        },
+        "schema_version": {
+          "const": "0.2"
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/moment"
+          }
+        },
+        "challenges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/challenge"
+          }
+        },
+        "branch_labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "schema_version",
+        "game_id",
+        "settings",
+        "audience",
+        "moments",
+        "challenges",
+        "branch_labels"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "board",
+            "engine",
+            "historical",
+            "interpretation",
+            "teaching"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "narrative": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.2"
+        },
+        "kind": {
+          "const": "narrative"
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter_order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "turning_points": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "lessons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "minItems": 1
+        },
+        "cards": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "ply": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "string",
+                "minLength": 1
+              },
+              "concept": {
+                "type": "string",
+                "minLength": 1
+              },
+              "example": {
+                "type": "string",
+                "minLength": 1
+              },
+              "guidance": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "ply",
+              "position",
+              "concept",
+              "example",
+              "guidance"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "game_id",
+        "theme",
+        "chapter_order",
+        "turning_points",
+        "lessons",
+        "cards"
+      ],
+      "additionalProperties": false
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nnue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "critical_depth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "multipv": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 5
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hash_mb": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "build",
+        "nnue",
+        "depth",
+        "critical_depth",
+        "multipv",
+        "threads",
+        "hash_mb"
+      ],
+      "additionalProperties": false
+    },
+    "provider": {
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential_env": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "adapter",
+        "model",
+        "credential_env"
+      ],
+      "additionalProperties": false
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.2"
+        },
+        "kind": {
+          "const": "configuration"
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "style": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locale": {
+          "const": "en"
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pronunciations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_seconds": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variation_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "challenge_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluation": {
+          "enum": [
+            "always",
+            "hidden",
+            "after_commentary",
+            "after_challenge",
+            "after_variation"
+          ]
+        },
+        "llm": {
+          "$ref": "#/$defs/provider"
+        },
+        "tts": {
+          "$ref": "#/$defs/provider"
+        },
+        "max_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "engine": {
+          "$ref": "#/$defs/engine"
+        },
+        "education": {
+          "$ref": "#/$defs/settings"
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "game_id",
+        "audience",
+        "style",
+        "locale",
+        "voice",
+        "pronunciations",
+        "theme",
+        "fps",
+        "target_seconds",
+        "variation_count",
+        "challenge_count",
+        "evaluation",
+        "llm",
+        "tts",
+        "max_usd",
+        "engine",
+        "education"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

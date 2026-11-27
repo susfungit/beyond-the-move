@@ -1,0 +1,7 @@
+# Direct Python packages used for the local acceptance runs, Python 3.10/macOS arm64.
+chess==1.11.2
+Pillow==10.0.0
+jsonschema==4.25.0
+imageio-ffmpeg==0.6.0
+google-auth[requests]==2.38.0
+pytest==7.4.4

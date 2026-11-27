@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beyond-the-move"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["chess==1.11.2", "Pillow>=10,<13", "jsonschema>=4.18,<5", "imageio-ffmpeg==0.6.0"]
+[project.optional-dependencies]
+cloud = ["google-auth[requests]>=2,<3"]
+test = ["pytest>=7"]
+[project.scripts]
+btm = "beyond_the_move.cli:main"
+[tool.setuptools.package-data]
+beyond_the_move = ["schemas/*.json", "agents/prompts/*.txt", "assets/*", "presets/*.json"]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
