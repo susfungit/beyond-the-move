@@ -1,0 +1,20 @@
+title = "Beyond the Move secret detection"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "literal-provider-auth-header"
+description = "Literal credential in a provider header or request trace"
+regex = '''(?i)(?:\b(?:x-goog-api-key|x-api-key)["']?\s*[:=]\s*["']?|\bauthorization["']?\s*[:=]\s*["']?(?:bearer|basic)\s+)([a-z0-9_./+=~-]{16,})'''
+secretGroup = 1
+
+[[rules]]
+id = "google-api-key-anywhere"
+description = "Google API key present in text, including an unlabelled log entry"
+regex = '''AIza[0-9A-Za-z_-]{35}'''
+
+[[rules]]
+id = "named-provider-api-key"
+description = "Literal value assigned to a provider API key in JSON, a configuration file or a trace"
+regex = '''(?i)\b(?:gemini|google|openai|anthropic|elevenlabs)[-_]?api[-_]?key["']?\s*[:=]\s*["']?([a-z0-9_./+=~-]{16,})'''
+secretGroup = 1

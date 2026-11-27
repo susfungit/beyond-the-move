@@ -120,3 +120,16 @@ The end-to-end test uses real Stockfish, a short generated speech fixture and re
 The board layout, commentary edits and animations are project assets. Piece glyphs and text use the bundled DejaVu Sans font, with the accompanying license in src/beyond_the_move/assets/LICENSE_DEJAVU. The film uses synthetic narration and has no music track. The Opera fixture follows two matching published game scores. [Opera Game score](https://www.optichess.com/learn/opera-game/) · [Comparison score](https://www.chessage.com/famous-games/opera-game)
 
 The project has no publishing operation. The final report leaves editorial sign-off with the viewer.
+
+## Keeping credentials out of Git
+
+This checkout uses Git hooks to scan staged file contents, commit messages, and the history behind outgoing refs. It also blocks private paths such as runtime logs, production traces, shell histories and credential files even when force-added. Gitleaks checks content independently of the filename, including `.env.example`. Hook errors identify the affected Git object without printing the matched value.
+
+Set up each new clone on macOS with:
+
+```sh
+brew install gitleaks
+python3 scripts/secret_guard.py install
+```
+
+On other platforms, install Gitleaks 8.30 or later and run the same Python installer. Repeat the installer after updating the guard. Run `python3 scripts/secret_guard.py history` to audit all locally reachable refs. Server-side GitHub push protection provides a separate check for supported credential formats. Keep live credentials in environment variables or external credential files. Revoke or rotate an exposed key if it has already been shared.

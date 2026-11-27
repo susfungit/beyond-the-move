@@ -63,13 +63,10 @@ def post(url, payload, headers, timeout=90):
         with urllib.request.urlopen(req, timeout=timeout, context=context) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
-        try:
-            detail = json.loads(exc.read())["error"]["message"].replace(
-                os.getenv("GEMINI_API_KEY") or "<key>", "[redacted]"
-            )
-        except (ValueError, KeyError, TypeError):
-            detail = exc.reason
-        raise RuntimeError(f"Provider HTTP {exc.code}: {detail[:600]}") from exc
+        # Remote bodies, reason phrases and URLs may echo request credentials.
+        raise RuntimeError(f"Provider HTTP {exc.code}") from None
+    except (urllib.error.URLError, TimeoutError):
+        raise RuntimeError("Provider connection failed. Check network access and retry.") from None
 
 
 class Gemini:
@@ -190,14 +187,18 @@ class Neural2:
 
     def speak(self, text, path):
         import google.auth
+        from google.auth.exceptions import GoogleAuthError
         from google.auth.transport.requests import Request
 
-        creds, project = google.auth.default(
-            scopes=["https://www.googleapis.com/auth/cloud-platform"]
-        )
         headers = {}
         url = "https://texttospeech.googleapis.com/v1/text:synthesize"
-        creds.before_request(Request(), "POST", url, headers)
+        try:
+            creds, _ = google.auth.default(
+                scopes=["https://www.googleapis.com/auth/cloud-platform"]
+            )
+            creds.before_request(Request(), "POST", url, headers)
+        except GoogleAuthError:
+            raise RuntimeError("Google Cloud authentication failed. Check Application Default Credentials.") from None
         amount = Decimal("0.000016") * len(text.encode())
         receipt = self.budget.reserve("neural2", amount)
         reply = post(
